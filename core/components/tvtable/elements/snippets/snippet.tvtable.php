@@ -46,6 +46,8 @@ if ($x == 'first') $x = 0;
 if ($y == 'first') $y = 0;
 
 $values = [];
+$directionX = false;
+$directionY = false;
 
 if ($x !== '' && $y === '') {
     $directionX = true;
@@ -76,8 +78,8 @@ if ($display_headers && count($values)) {
     $query->where(['name' => $tv], xPDOQuery::SQL_OR);
     if ($tv_obj = $modx->getObject('modTemplateVar', $query)) {
         $tv_props = $tv_obj->get('input_properties');
-        $headers = explode('||', $tv_props['headers']);
-        $headersDefault = $tv_props['headers_default'];
+        $headers = explode('||', $tv_props['headers'] ?? '');
+        $headersDefault = $tv_props['headers_default'] ?? '';
         if (count($headers)) {
             $column_count = ($directionX || $directionY) ? count($values) : count($values[0]);
             $header_row = [];
@@ -118,9 +120,11 @@ if ($modx_version === 3) {
 $pdoFetch->addTime('pdoTools loaded');
 $output = $pdoFetch->run();
 $rows = '';
+$idx = 0;
 
 if ($directionX) {
     $directionXTpl = $head ? $thTpl : $tdTpl;
+    $cells = '';
     foreach ($values as $value) {
         $cells .= $pdoFetch->getChunk($directionXTpl, ['val' => $value], $fastMode);
     }
